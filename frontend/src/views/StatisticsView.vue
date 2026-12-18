@@ -98,22 +98,6 @@ const report = computed<Data[]>(() => {
         out.平均分 = (n.reduce((a, b) => a + b, 0) / n.length).toFixed(1);
         out.最高分 = String(Math.max(...n));
         out.最低分 = String(Math.min(...n));
-        if (key.value === "exam") {
-          const subs = items
-            .map((e) =>
-              Number(
-                e.data[dim.value === "报考专业" ? "总分" : dim.value] || 0,
-              ),
-            )
-            .filter((n) => n > 0);
-          if (subs.length) {
-            out.平均分 = (
-              subs.reduce((a, b) => a + b, 0) / subs.length
-            ).toFixed(1);
-            out.最高分 = String(Math.max(...subs));
-            out.最低分 = String(Math.min(...subs));
-          }
-        }
       }
       return out;
     })

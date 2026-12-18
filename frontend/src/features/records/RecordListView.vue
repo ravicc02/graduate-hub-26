@@ -94,9 +94,10 @@ const list = computed(() => {
     (r) =>
       matches(r, filterText.value) &&
       (!value.value || cell(r, filter.value) === value.value) &&
-      (!state.value || state.value === "漏排"
-        ? !state.value || !r.data.星期 || !r.data.教室 || !r.data.节次
-        : state.value === r.state),
+      (!state.value ||
+        (state.value === "漏排"
+          ? !r.data.星期 || !r.data.教室 || !r.data.节次
+          : state.value === r.state)),
   );
   if (sort.value)
     out.sort(
