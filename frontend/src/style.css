@@ -670,7 +670,10 @@ main {
   background: var(--paper);
   color: var(--ink);
   text-align: left;
-  transition: border-color 140ms ease, background-color 140ms ease, transform 140ms ease;
+  transition:
+    border-color 140ms ease,
+    background-color 140ms ease,
+    transform 140ms ease;
 }
 .setupStep:hover {
   transform: translateY(-1px);
@@ -779,6 +782,130 @@ main {
 .t5 {
   background: #fceae9;
   color: #be5852;
+}
+.lifecyclePanel {
+  margin: 20px 0;
+  padding: 23px 24px 24px;
+  background:
+    radial-gradient(
+      circle at 92% 8%,
+      color-mix(in srgb, var(--accent) 12%, transparent),
+      transparent 33%
+    ),
+    var(--paper);
+}
+.lifecycleHeading {
+  align-items: flex-start;
+  margin-bottom: 18px;
+}
+.lifecycleHeading h2 {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.lifecycleHeading h2 svg {
+  width: 19px;
+  color: var(--accent);
+}
+.lifecycleHeading p {
+  margin: 7px 0 0;
+  color: var(--muted);
+  font-size: 13px;
+}
+.lifecycleSummary {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 8px;
+  color: var(--muted);
+  font-size: 12px;
+}
+.lifecycleSummary span {
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  padding: 6px 9px;
+  background: color-mix(in srgb, var(--paper) 80%, var(--bg));
+}
+.lifecycleSummary strong {
+  color: var(--ink);
+  font-size: 14px;
+}
+.lifecycleGrid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 10px;
+}
+.lifecycleCard {
+  display: flex;
+  align-items: flex-start;
+  min-width: 0;
+  gap: 12px;
+  border: 1px solid var(--line);
+  border-radius: 13px;
+  padding: 14px;
+  background: color-mix(in srgb, var(--paper) 86%, var(--bg));
+  color: var(--ink);
+  text-align: left;
+  transition:
+    border-color 140ms ease,
+    background-color 140ms ease,
+    transform 140ms ease;
+}
+.lifecycleCard:hover {
+  transform: translateY(-2px);
+  border-color: var(--accent);
+  background: var(--soft);
+}
+.lifecycleIcon {
+  display: grid;
+  flex: 0 0 auto;
+  place-items: center;
+  width: 35px;
+  height: 35px;
+  border-radius: 10px;
+  background: var(--soft);
+  color: var(--accent);
+}
+.lifecycleIcon svg {
+  width: 18px;
+  height: 18px;
+}
+.lifecycleCopy {
+  display: grid;
+  min-width: 0;
+  gap: 4px;
+}
+.lifecycleCopy strong {
+  font-size: 14px;
+}
+.lifecycleCopy small {
+  color: var(--muted);
+  font-size: 12px;
+  line-height: 1.45;
+}
+.lifecycleMeta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 7px;
+  margin-top: 4px;
+  color: var(--muted);
+  font-size: 11px;
+}
+.lifecycleMeta b {
+  padding: 2px 6px;
+  background: var(--warm);
+  color: var(--orange);
+  font-size: 11px;
+}
+.lifecycleState {
+  flex: 0 0 auto;
+  width: 17px;
+  margin-left: auto;
+  color: var(--muted);
+}
+.lifecycleCard:has(.lifecycleMeta b) .lifecycleState {
+  color: var(--orange);
 }
 .boards {
   grid-template-columns: minmax(0, 1.68fr) minmax(310px, 1fr);
@@ -1256,6 +1383,9 @@ pre {
   .metrics {
     gap: 12px;
   }
+  .lifecycleGrid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
   .metrics .panel {
     gap: 10px;
   }
@@ -1401,6 +1531,19 @@ pre {
   .metrics {
     gap: 10px;
     margin: 12px 0;
+  }
+  .lifecyclePanel {
+    padding: 16px 14px;
+  }
+  .lifecycleHeading {
+    display: block;
+  }
+  .lifecycleSummary {
+    justify-content: flex-start;
+    margin-top: 12px;
+  }
+  .lifecycleGrid {
+    grid-template-columns: minmax(0, 1fr);
   }
   .metrics .panel {
     padding: 13px;
