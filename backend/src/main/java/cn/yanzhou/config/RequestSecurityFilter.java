@@ -15,6 +15,10 @@ public class RequestSecurityFilter extends OncePerRequestFilter {
     res.setHeader("Referrer-Policy", "same-origin");
     if (req.getRequestURI().startsWith("/api/")) {
       res.setHeader("Cache-Control", "no-store");
+      if (req.getRequestURI().equals("/api/oauth2/token")) {
+        next.doFilter(req, res);
+        return;
+      }
       if (!req.getMethod().equals("GET") && !"1".equals(req.getHeader("X-Yanzhou"))) {
         res.sendError(403);
         return;

@@ -13,6 +13,7 @@ export async function api(path: string, body?: unknown) {
     method: body ? "POST" : "GET",
     headers: {
       "X-Yanzhou": "1",
+      ...(localStorage.accessToken ? { Authorization: `Bearer ${localStorage.accessToken}` } : {}),
       ...(!form && body ? { "Content-Type": "application/json" } : {}),
     },
     body: form ? body : JSON.stringify(body),
@@ -21,6 +22,7 @@ export async function api(path: string, body?: unknown) {
     throw new ApiError("连接失败，请检查网络后重试", 0);
   });
   if (response.status === 401) {
+    localStorage.removeItem("accessToken");
     window.dispatchEvent(new Event("session-expired"));
     throw new ApiError("请登录后继续", 401);
   }
@@ -45,11 +47,17 @@ export async function downloadAttachment(
 ): Promise<Blob> {
   const response = await fetch(
     `/api/files/${encodeURIComponent(id)}/${recordId}`,
-    { signal: AbortSignal.timeout(45000) },
+    {
+      headers: localStorage.accessToken
+        ? { Authorization: `Bearer ${localStorage.accessToken}` }
+        : {},
+      signal: AbortSignal.timeout(45000),
+    },
   ).catch(() => {
     throw new ApiError("附件下载连接失败，请重试", 0);
   });
   if (response.status === 401) {
+    localStorage.removeItem("accessToken");
     window.dispatchEvent(new Event("session-expired"));
     throw new ApiError("请登录后继续", 401);
   }

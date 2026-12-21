@@ -6,7 +6,7 @@ import cn.yanzhou.application.dto.*;
 import cn.yanzhou.application.port.in.*;
 import cn.yanzhou.application.dto.UserView;
 
-import jakarta.servlet.http.HttpSession;
+import jakarta.servlet.http.HttpServletRequest;
 import java.util.*;
 import org.springframework.http.*;
 import org.springframework.web.bind.annotation.*;
@@ -24,15 +24,15 @@ public class ExchangeController {
 
   @GetMapping("/exchange/{kind}")
   public ExchangeResponse export(
-      HttpSession session,
+      HttpServletRequest request,
       @PathVariable String kind,
       @RequestParam(defaultValue = "0") long after,
       @RequestParam(defaultValue = "200") int limit) {
-    return exchange.export(sessions.require(session), kind, after, limit);
+    return exchange.export(sessions.require(request), kind, after, limit);
   }
 
   @PostMapping("/deliver/{id}")
-  public void deliver(HttpSession session, @PathVariable long id) {
-    exchange.deliver(sessions.require(session), id);
+  public void deliver(HttpServletRequest request, @PathVariable long id) {
+    exchange.deliver(sessions.require(request), id);
   }
 }

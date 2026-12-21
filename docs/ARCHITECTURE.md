@@ -60,6 +60,10 @@ flowchart LR
 
 原始教学评价通过服务端访问策略限制，教师获取课程汇总。成绩在发布前由授课教师和审核人员访问。证书发放状态通过服务端策略控制学生可见性。这些边界有独立领域测试。
 
+## 认证与令牌
+
+登录接口 `/api/oauth2/token` 校验账号密码并签发 HMAC-SHA256 JWT Bearer Token。Token 包含账号主体、角色、部门、签发时间、过期时间和唯一 ID。受保护接口优先解析 `Authorization: Bearer <token>`，验证签名、有效期和账号状态后进入现有业务权限策略。原有 HttpSession 继续兼容，便于已有浏览器会话平滑迁移。前端将 access token 保存在浏览器 localStorage，并在 API 请求和附件下载请求中自动添加 Authorization 请求头，收到 401 时清除令牌并回到登录状态。生产部署必须通过 `JWT_SECRET` 提供至少 32 字节随机密钥。
+
 ## 可配置业务与存储
 
 `catalog.txt` 定义业务模块的字段和默认流程。`BusinessRecord` 承载可配置字段，MySQL `records.content` 保存 JSON。账号、附件、审计、通知和流水使用独立表与仓储。各业务的专用约束位于规则策略中。

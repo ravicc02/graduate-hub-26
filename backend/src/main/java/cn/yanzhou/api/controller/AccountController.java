@@ -6,7 +6,7 @@ import cn.yanzhou.application.dto.*;
 import cn.yanzhou.application.port.in.*;
 import cn.yanzhou.application.dto.UserView;
 
-import jakarta.servlet.http.HttpSession;
+import jakarta.servlet.http.HttpServletRequest;
 import java.util.*;
 import org.springframework.http.*;
 import org.springframework.web.bind.annotation.*;
@@ -23,7 +23,7 @@ public class AccountController {
   }
 
   @PostMapping
-  public void manage(HttpSession session, @RequestBody List<UserCommand> commands) {
-    accounts.manage(sessions.require(session), commands);
+  public void manage(HttpServletRequest request, @RequestBody List<UserCommand> commands) {
+    accounts.manage(sessions.require(request), commands);
   }
 }
