@@ -1,10 +1,11 @@
 package cn.yanzhou.api.controller;
 
-import cn.yanzhou.api.security.SessionAccountResolver;
 import cn.yanzhou.api.security.JwtTokenService;
+import cn.yanzhou.api.security.SessionAccountResolver;
 import cn.yanzhou.application.command.*;
-import cn.yanzhou.application.port.in.*;
+import cn.yanzhou.application.dto.LoginResult;
 import cn.yanzhou.application.dto.UserView;
+import cn.yanzhou.application.port.in.*;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpSession;
 import org.springframework.http.*;
@@ -17,7 +18,8 @@ public class AuthenticationController {
   private final SessionAccountResolver sessions;
   private final JwtTokenService tokens;
 
-  public AuthenticationController(AccountUseCase accounts, SessionAccountResolver sessions, JwtTokenService tokens) {
+  public AuthenticationController(
+      AccountUseCase accounts, SessionAccountResolver sessions, JwtTokenService tokens) {
     this.accounts = accounts;
     this.sessions = sessions;
     this.tokens = tokens;
@@ -25,23 +27,28 @@ public class AuthenticationController {
 
   @PostMapping("/login")
   public UserView login(HttpServletRequest request, @RequestBody LoginCommand command) {
-    UserView user = accounts.login(command);
+    LoginResult authenticated = accounts.login(command);
     request.getSession(true);
     request.changeSessionId();
-    request.getSession().setAttribute("user", user.login());
-    return user;
+    request.getSession().setAttribute("user", authenticated.user().login());
+    request.getSession().setAttribute("authVersion", authenticated.authenticationVersion());
+    return authenticated.user();
   }
 
   @PostMapping("/oauth2/token")
   public TokenResponse token(@RequestBody LoginCommand command) {
-    UserView user = accounts.login(command);
-    JwtTokenService.Token token = tokens.issue(user);
-    return new TokenResponse(token.accessToken(), token.tokenType(), token.expiresIn(), user);
+    LoginResult authenticated = accounts.login(command);
+    JwtTokenService.Token token =
+        tokens.issue(authenticated.user(), authenticated.authenticationVersion());
+    return new TokenResponse(
+        token.accessToken(), token.tokenType(), token.expiresIn(), authenticated.user());
   }
 
   @PostMapping("/logout")
-  public void logout(HttpSession session) {
-    session.invalidate();
+  public void logout(HttpServletRequest request) {
+    sessions.revoke(request);
+    HttpSession session = request.getSession(false);
+    if (session != null) session.invalidate();
   }
 
   @PostMapping("/password")
@@ -51,5 +58,6 @@ public class AuthenticationController {
     if (session != null) session.invalidate();
   }
 
-  public record TokenResponse(String accessToken, String tokenType, long expiresIn, UserView user) {}
+  public record TokenResponse(
+      String accessToken, String tokenType, long expiresIn, UserView user) {}
 }

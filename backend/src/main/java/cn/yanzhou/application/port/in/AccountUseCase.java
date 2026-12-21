@@ -3,11 +3,11 @@ package cn.yanzhou.application.port.in;
 import cn.yanzhou.application.command.LoginCommand;
 import cn.yanzhou.application.command.PasswordCommand;
 import cn.yanzhou.application.command.UserCommand;
-import cn.yanzhou.application.dto.UserView;
+import cn.yanzhou.application.dto.LoginResult;
 import java.util.List;
 
 public interface AccountUseCase extends SessionUseCase {
-  UserView login(LoginCommand command);
+  LoginResult login(LoginCommand command);
 
   void createInitialAdministrator(String login, String name, String department, String password);
 

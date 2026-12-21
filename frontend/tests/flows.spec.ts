@@ -1,6 +1,6 @@
 import {test,expect,request,type APIRequestContext} from '@playwright/test'
 const password=process.env.TEST_ACCOUNT_PASSWORD
-async function client(login:string){const c=await request.newContext({baseURL:(process.env.TEST_BASE_URL||'http://127.0.0.1:8262')+'/api/',extraHTTPHeaders:{'X-Yanzhou':'1'}});await post(c,'login',{login,password});return c}
+async function client(login:string){const base=(process.env.TEST_BASE_URL||'http://127.0.0.1:8262')+'/api/';const c=await request.newContext({baseURL:base,extraHTTPHeaders:{'X-Yanzhou':'1'}});const response=await c.post('oauth2/token',{data:{login,password}});expect(response.ok(),'token '+login).toBeTruthy();const token=(await response.json()).accessToken;await c.dispose();return request.newContext({baseURL:base,extraHTTPHeaders:{Authorization:'Bearer '+token,'X-Yanzhou':'1'}})}
 async function post(c:APIRequestContext,path:string,data:unknown){let r=await c.post(path,{data});let text=await r.text();expect(r.ok(),path+' '+text.slice(0,200)).toBeTruthy();return text?JSON.parse(text):null}
 const all=async(c:APIRequestContext)=>(await (await c.get('workspace')).json()).rows as any[]
 const row=async(c:APIRequestContext,id:number)=>(await all(c)).find(r=>r.id===id)

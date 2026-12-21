@@ -3,6 +3,7 @@ package cn.yanzhou.application.service;
 import static cn.yanzhou.domain.policy.Checks.*;
 
 import cn.yanzhou.application.command.*;
+import cn.yanzhou.application.dto.LoginResult;
 import cn.yanzhou.application.dto.UserView;
 import cn.yanzhou.application.port.in.*;
 import cn.yanzhou.domain.exception.BusinessException;
@@ -34,8 +35,15 @@ public class AccountService implements AccountUseCase {
         .orElseThrow(() -> new BusinessException(401, "账号已停用，请联系管理员"));
   }
 
-  public UserView login(LoginCommand command) {
+  public long authenticationVersion(String login) {
+    loginName(login);
+    return repository.tokenVersion(login);
+  }
+
+  @Transactional(isolation = Isolation.READ_COMMITTED)
+  public LoginResult login(LoginCommand command) {
     check(command != null && command.login() != null && command.password() != null, "请输入账号和密码");
+    repository.lockAuthentication(command.login());
     var user = repository.find(command.login());
     check(
         user.isPresent()
@@ -44,17 +52,27 @@ public class AccountService implements AccountUseCase {
                 command.password(), repository.passwordHash(command.login()).orElse(null)),
         "账号或密码错误，或账号已停用");
     Account account = user.get();
-    return new UserView(
-        account.login(), account.name(), account.role(), account.department(), account.active());
+    return new LoginResult(
+        new UserView(
+            account.login(),
+            account.name(),
+            account.role(),
+            account.department(),
+            account.active()),
+        repository.tokenVersion(account.login()));
   }
 
   @Transactional
   public void changePassword(String actorLogin, PasswordCommand command) {
+    check(command != null, "请输入原密码和新密码");
     validatePassword(command.password());
+    repository.lockAuthentication(actorLogin);
+    loginName(actorLogin);
     check(
         passwords.matches(command.old(), repository.passwordHash(actorLogin).orElse(null)),
         "原密码不正确");
     repository.changePassword(actorLogin, passwords.hash(command.password()));
+    repository.incrementTokenVersion(actorLogin);
   }
 
   @Transactional

@@ -11,6 +11,8 @@ COPY backend/src src
 COPY --from=web /web/dist ../frontend/dist
 RUN mvn -B -ntp clean package
 FROM eclipse-temurin:21-jre-alpine
+ARG APP_REVISION=unknown
+LABEL org.opencontainers.image.revision=$APP_REVISION
 WORKDIR /app
 COPY --from=java /build/backend/target/graduate.jar ./
 USER 1001

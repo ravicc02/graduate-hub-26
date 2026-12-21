@@ -18,9 +18,12 @@ services:
       timeout: 4s
       retries: 30
   app:
+    image: yanzhou-app:${APP_REVISION:?start the latest version with deploy.ps1}
     build:
       context: .
       dockerfile: ${APP_DOCKERFILE:-Dockerfile}
+      args:
+        APP_REVISION: ${APP_REVISION:?run deploy.ps1}
     restart: unless-stopped
     depends_on:
       db:

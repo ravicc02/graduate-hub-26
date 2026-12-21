@@ -120,13 +120,12 @@ async function signIn() {
   }
 }
 function reset() {
+  localStorage.removeItem("accessToken");
   menu.value = false;
+  popup.value = "";
   ws.value = undefined;
   changed.value = old.value = "";
   go("home");
-}
-function clearAccessToken() {
-  localStorage.removeItem("accessToken");
 }
 const results = computed(() =>
   [...nav.value, ...modules.value.map((m) => m.key)].filter(
@@ -378,7 +377,6 @@ const results = computed(() =>
               run(
                 async () => {
                   await api('logout', {});
-                  clearAccessToken();
                   reset();
                 },
                 '已退出登录',

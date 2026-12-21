@@ -1,6 +1,22 @@
 CREATE TABLE IF NOT EXISTS accounts (
  login varchar(64) primary key, display_name varchar(64) not null, role varchar(12) not null,
- passhash varchar(100) not null, department varchar(100) not null default '', active boolean not null default true
+ passhash varchar(100) not null, department varchar(100) not null default '', active boolean not null default true,
+ token_version bigint not null default 0
+);
+SET @has_token_version = (
+  SELECT COUNT(*) FROM information_schema.columns
+  WHERE table_schema=DATABASE() AND table_name='accounts' AND column_name='token_version'
+);
+SET @token_version_migration = IF(
+  @has_token_version=0,
+  'ALTER TABLE accounts ADD COLUMN token_version bigint not null default 0',
+  'SELECT 1'
+);
+PREPARE token_version_statement FROM @token_version_migration;
+EXECUTE token_version_statement;
+DEALLOCATE PREPARE token_version_statement;
+CREATE TABLE IF NOT EXISTS revoked_tokens (
+ token_id char(36) primary key, expires_at datetime(6) not null, index by_expiry(expires_at)
 );
 CREATE TABLE IF NOT EXISTS records (
  id bigint primary key auto_increment, kind varchar(64) not null, owner varchar(64) not null,

@@ -64,7 +64,11 @@ flowchart LR
 
 登录接口 `/api/oauth2/token` 接收项目自定义的账号密码 JSON 并签发 JWT Bearer Token。该路径当前提供 JWT 登录功能，完整 OAuth2 授权码、客户端注册、PKCE 和标准 Token Endpoint 协议仍待实现。Token 包含账号主体、角色、部门、签发时间、过期时间和唯一 ID。受保护接口优先解析 `Authorization: Bearer <token>`，验证签名、有效期和账号状态后进入现有业务权限策略。原有 HttpSession 继续兼容，便于已有浏览器会话平滑迁移。前端将 access token 保存在浏览器 localStorage，并在 API 请求和附件下载请求中自动添加 Authorization 请求头，收到 401 时清除令牌并回到登录状态。部署必须通过 `JWT_SECRET` 提供至少 32 字节随机密钥。
 
-当前草稿实现的后续工作包括令牌撤销和完整认证端到端测试。退出登录与修改密码会清理原会话，已经签发的 JWT 会持续有效至过期时间，需要在正式启用前补齐服务端撤销机制。
+退出将当前 JWT 的 jti 写入 MySQL revoked_tokens，重复退出成功，同账号其他设备 token 继续有效。改密和账号停用/启用递增 accounts.token_version，所有旧 JWT 和 Cookie Session 后续请求返回 401。撤销状态持久化，重启后继续生效，过期撤销行在下一次退出事务中清理。
+
+密码核对和认证版本读取通过账户行锁在同一事务内完成，防止并发改密期间旧凭据获得新版本。Session 登录记录相同认证版本。升级前不带版本的 token 和 Session 需重新登录。
+
+schema.sql 在 MySQL 8.0.46 上通过 information_schema 检查后执行幂等 DDL，支持已有 accounts 表与全新空库。认证回归覆盖注销范围、重复注销、改密和停用失效、旧 Session 失效、浏览器 token 清理与重新登录。
 
 ## 可配置业务与存储
 

@@ -4,10 +4,10 @@
 
 ## 快速启动
 
-需要 Docker Desktop。复制 `.env.example` 为 `.env`，设置三个强随机配置值：`DB_PASSWORD`、`DB_ROOT_PASSWORD` 和 `INITIAL_PASSWORD`。随后执行：
+需要 Docker Desktop。复制 `.env.example` 为 `.env`，设置以下随机配置值：`DB_PASSWORD`、`DB_ROOT_PASSWORD`、`INITIAL_PASSWORD` 和至少 32 字节的 `JWT_SECRET`。随后执行：
 
 ```powershell
-docker compose up -d --build
+./deploy.ps1
 ```
 
 默认通过 http://127.0.0.1:8260 访问。空数据库只创建管理员账号 `admin`，初始密码是 `.env` 中的 `INITIAL_PASSWORD`。其他账号由管理员按实际组织与人员信息创建。已有数据卷不会覆盖已存在账号。
@@ -17,10 +17,10 @@ docker compose up -d --build
 ```powershell
 npm --prefix frontend ci
 ./deploy.ps1
-npm --prefix frontend run dev
+
 ```
 
-开发前端运行在 5260，API 经 Vite 转发到 8260。
+本地产品入口统一运行在 8260。
 
 ## 架构与业务
 
@@ -34,17 +34,17 @@ npm --prefix frontend run check:architecture
 npm --prefix frontend run build
 ```
 
-Playwright 回归使用独立容器组和数据库卷，端口 8262，不读写产品数据库卷：
+Playwright 回归使用 compose.test.yaml 的独立 MySQL 卷，自动准备角色账号和必要业务记录。运行完整检查与回归。
 
 ```powershell
-$env:PORT='8262'
-./deploy.ps1
-$env:TEST_BASE_URL='http://127.0.0.1:8262'
-$env:TEST_ACCOUNT_PASSWORD='<测试库初始密码>'
-npm --prefix frontend test
+./test-local.ps1
 ```
 
-首次测试前可用 `docker compose -p yanzhou-test up -d db` 创建测试库。业务覆盖、已验证状态和外部联调前置条件见 [PRD 追踪表](docs/PRD-TRACEABILITY.md)；架构与验证方法见 [架构说明](docs/ARCHITECTURE.md) 和 [验证记录](docs/VALIDATION.md)。业务界面仅呈现真实账号、业务记录与运行状态；测试数据只注入隔离的自动化测试库。
+测试结束自动停止容器，测试卷保留。回归程序拒绝向产品端口 8260 写入数据。测试配置保存在 Git 忽略的 .local/e2e.env。
+
+本地产品启动统一执行 deploy.ps1。脚本要求 main 分支和已提交推送的源码，获取 origin/main 后重新构建前后端。启动前后核对远端提交，核验镜像 revision 标签与容器内 JAR SHA256。发现版本不一致时停止应用并报错。部署完成只保留 yanzhou-app-1 和 yanzhou-db-1，评审与测试容器移除，数据卷保留。
+
+业务覆盖见 [PRD 追踪表](docs/PRD-TRACEABILITY.md)，认证与依赖方向见 [架构说明](docs/ARCHITECTURE.md)，验证范围见 [验证记录](docs/VALIDATION.md)。
 
 ## 外部对接
 

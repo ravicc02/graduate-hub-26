@@ -10,6 +10,12 @@ public interface AccountRepository {
 
   Optional<String> passwordHash(String login);
 
+  void lockAuthentication(String login);
+
+  long tokenVersion(String login);
+
+  void incrementTokenVersion(String login);
+
   void insert(Account account, String passwordHash);
 
   void changePassword(String login, String passwordHash);

@@ -46,6 +46,21 @@ public class JdbcAccountRepository implements AccountRepository {
         .findFirst();
   }
 
+  public long tokenVersion(String login) {
+    return jdbc.queryForObject(
+        "SELECT token_version FROM accounts WHERE login=?", Long.class, login);
+  }
+
+  public void lockAuthentication(String login) {
+    jdbc.queryForList("SELECT login FROM accounts WHERE login=? FOR UPDATE", String.class, login);
+  }
+
+  public void incrementTokenVersion(String login) {
+    check(
+        jdbc.update("UPDATE accounts SET token_version=token_version+1 WHERE login=?", login) == 1,
+        "账号不存在");
+  }
+
   public void insert(Account account, String passwordHash) {
     jdbc.update(
         "INSERT INTO accounts(login,display_name,role,department,passhash) VALUES(?,?,?,?,?)",
@@ -61,6 +76,12 @@ public class JdbcAccountRepository implements AccountRepository {
   }
 
   public void setActive(String login, boolean active) {
-    check(jdbc.update("UPDATE accounts SET active=? WHERE login=?", active, login) == 1, "账号不存在");
+    check(
+        jdbc.update(
+                "UPDATE accounts SET active=?,token_version=token_version+1 WHERE login=?",
+                active,
+                login)
+            == 1,
+        "账号不存在");
   }
 }
