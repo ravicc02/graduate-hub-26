@@ -108,7 +108,8 @@ async function signIn() {
   busy.value = true;
   loginError.value = "";
   try {
-    await api("login", { login: account.value, password: password.value });
+    const token = await api("oauth2/token", { login: account.value, password: password.value });
+    localStorage.accessToken = token.accessToken;
     password.value = "";
     await refresh();
     go("home");
@@ -123,6 +124,9 @@ function reset() {
   ws.value = undefined;
   changed.value = old.value = "";
   go("home");
+}
+function clearAccessToken() {
+  localStorage.removeItem("accessToken");
 }
 const results = computed(() =>
   [...nav.value, ...modules.value.map((m) => m.key)].filter(
@@ -374,6 +378,7 @@ const results = computed(() =>
               run(
                 async () => {
                   await api('logout', {});
+                  clearAccessToken();
                   reset();
                 },
                 '已退出登录',

@@ -7,6 +7,7 @@ import cn.yanzhou.application.port.in.*;
 import cn.yanzhou.application.dto.UserView;
 
 import jakarta.servlet.http.HttpSession;
+import jakarta.servlet.http.HttpServletRequest;
 import java.util.*;
 import org.springframework.http.*;
 import org.springframework.web.bind.annotation.*;
@@ -28,17 +29,17 @@ public class RecordController {
   }
 
   @PostMapping("/records")
-  public List<Long> change(HttpSession session, @RequestBody List<RecordCommand> request) {
-    return commands.execute(sessions.require(session), request);
+  public List<Long> change(HttpServletRequest request, @RequestBody List<RecordCommand> body) {
+    return commands.execute(sessions.require(request), body);
   }
 
   @PostMapping("/batch")
-  public int batch(HttpSession session, @RequestBody BatchCommand command) {
-    return academic.execute(sessions.require(session), command);
+  public int batch(HttpServletRequest request, @RequestBody BatchCommand command) {
+    return academic.execute(sessions.require(request), command);
   }
 
   @GetMapping("/history/{id}")
-  public List<AuditView> history(HttpSession session, @PathVariable long id) {
-    return commands.history(sessions.require(session), id);
+  public List<AuditView> history(HttpServletRequest request, @PathVariable long id) {
+    return commands.history(sessions.require(request), id);
   }
 }

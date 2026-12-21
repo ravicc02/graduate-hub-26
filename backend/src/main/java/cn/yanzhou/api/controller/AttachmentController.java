@@ -4,7 +4,7 @@ import cn.yanzhou.api.security.SessionAccountResolver;
 import cn.yanzhou.application.port.in.*;
 import cn.yanzhou.application.dto.AttachmentDownload;
 
-import jakarta.servlet.http.HttpSession;
+import jakarta.servlet.http.HttpServletRequest;
 import java.io.IOException;
 import java.nio.charset.StandardCharsets;
 import java.util.*;
@@ -24,17 +24,17 @@ public class AttachmentController {
   }
 
   @PostMapping
-  public Map<String, String> upload(HttpSession session, @RequestParam MultipartFile file)
+  public Map<String, String> upload(HttpServletRequest request, @RequestParam MultipartFile file)
       throws IOException {
     return Map.of(
         "file",
-        attachments.upload(sessions.require(session), file.getOriginalFilename(), file.getBytes()));
+        attachments.upload(sessions.require(request), file.getOriginalFilename(), file.getBytes()));
   }
 
   @GetMapping("/{id}/{rid}")
   public ResponseEntity<byte[]> download(
-      HttpSession session, @PathVariable String id, @PathVariable long rid) {
-    AttachmentDownload file = attachments.download(sessions.require(session), id, rid);
+      HttpServletRequest request, @PathVariable String id, @PathVariable long rid) {
+    AttachmentDownload file = attachments.download(sessions.require(request), id, rid);
     return ResponseEntity.ok()
         .contentType(MediaType.APPLICATION_OCTET_STREAM)
         .header(

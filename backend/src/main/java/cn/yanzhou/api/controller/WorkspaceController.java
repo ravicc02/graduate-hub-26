@@ -7,6 +7,7 @@ import cn.yanzhou.application.port.in.*;
 import cn.yanzhou.application.dto.UserView;
 
 import jakarta.servlet.http.HttpSession;
+import jakarta.servlet.http.HttpServletRequest;
 import java.util.*;
 import org.springframework.http.*;
 import org.springframework.web.bind.annotation.*;
@@ -23,7 +24,7 @@ public class WorkspaceController {
   }
 
   @GetMapping
-  public WorkspaceResponse get(HttpSession session) {
-    return workspace.load(sessions.require(session));
+  public WorkspaceResponse get(HttpServletRequest request) {
+    return workspace.load(sessions.require(request));
   }
 }

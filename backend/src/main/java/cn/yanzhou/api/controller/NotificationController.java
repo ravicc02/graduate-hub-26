@@ -6,7 +6,7 @@ import cn.yanzhou.application.dto.*;
 import cn.yanzhou.application.port.in.*;
 import cn.yanzhou.application.dto.UserView;
 
-import jakarta.servlet.http.HttpSession;
+import jakarta.servlet.http.HttpServletRequest;
 import java.util.*;
 import org.springframework.http.*;
 import org.springframework.web.bind.annotation.*;
@@ -24,7 +24,7 @@ public class NotificationController {
   }
 
   @PostMapping
-  public void read(HttpSession session, @RequestBody ReadMessageCommand command) {
-    notifications.markRead(sessions.require(session), command);
+  public void read(HttpServletRequest request, @RequestBody ReadMessageCommand command) {
+    notifications.markRead(sessions.require(request), command);
   }
 }
