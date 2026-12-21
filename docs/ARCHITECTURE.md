@@ -62,7 +62,9 @@ flowchart LR
 
 ## 认证与令牌
 
-登录接口 `/api/oauth2/token` 校验账号密码并签发 HMAC-SHA256 JWT Bearer Token。Token 包含账号主体、角色、部门、签发时间、过期时间和唯一 ID。受保护接口优先解析 `Authorization: Bearer <token>`，验证签名、有效期和账号状态后进入现有业务权限策略。原有 HttpSession 继续兼容，便于已有浏览器会话平滑迁移。前端将 access token 保存在浏览器 localStorage，并在 API 请求和附件下载请求中自动添加 Authorization 请求头，收到 401 时清除令牌并回到登录状态。生产部署必须通过 `JWT_SECRET` 提供至少 32 字节随机密钥。
+登录接口 `/api/oauth2/token` 接收项目自定义的账号密码 JSON 并签发 JWT Bearer Token。该路径当前提供 JWT 登录功能，完整 OAuth2 授权码、客户端注册、PKCE 和标准 Token Endpoint 协议仍待实现。Token 包含账号主体、角色、部门、签发时间、过期时间和唯一 ID。受保护接口优先解析 `Authorization: Bearer <token>`，验证签名、有效期和账号状态后进入现有业务权限策略。原有 HttpSession 继续兼容，便于已有浏览器会话平滑迁移。前端将 access token 保存在浏览器 localStorage，并在 API 请求和附件下载请求中自动添加 Authorization 请求头，收到 401 时清除令牌并回到登录状态。部署必须通过 `JWT_SECRET` 提供至少 32 字节随机密钥。
+
+当前草稿实现的后续工作包括令牌撤销和完整认证端到端测试。退出登录与修改密码会清理原会话，已经签发的 JWT 会持续有效至过期时间，需要在正式启用前补齐服务端撤销机制。
 
 ## 可配置业务与存储
 
