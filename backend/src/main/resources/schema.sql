@@ -38,3 +38,16 @@ CREATE TABLE IF NOT EXISTS messages (
  seen boolean default false, created datetime default current_timestamp, index by_recipient(recipient)
 );
 CREATE TABLE IF NOT EXISTS counters (prefix varchar(128) primary key, n int not null);
+CREATE TABLE IF NOT EXISTS login_logs (
+ id bigint primary key auto_increment, attempted_login varchar(64), actor_login varchar(64),
+ channel varchar(16) not null, succeeded boolean not null, error_code varchar(32),
+ duration_ms bigint not null, request_id char(36) not null, occurred_at datetime(6) not null,
+ index by_time(occurred_at,id), index by_actor(actor_login,occurred_at)
+);
+CREATE TABLE IF NOT EXISTS behavior_events (
+ id bigint primary key auto_increment, actor_login varchar(64), event_name varchar(48) not null,
+ succeeded boolean not null, error_code varchar(32), duration_ms bigint not null,
+ request_id char(36) not null, properties json not null, occurred_at datetime(6) not null,
+ index by_time(occurred_at,id), index by_event(event_name,occurred_at),
+ index by_actor(actor_login,occurred_at)
+);

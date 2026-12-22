@@ -4,6 +4,7 @@ import static cn.yanzhou.domain.policy.Checks.*;
 
 import cn.yanzhou.application.command.BatchCommand;
 import cn.yanzhou.application.port.in.AcademicBatchUseCase;
+import cn.yanzhou.application.observation.TrackBehavior;
 import cn.yanzhou.domain.model.*;
 import cn.yanzhou.domain.policy.*;
 import cn.yanzhou.domain.port.*;
@@ -25,6 +26,7 @@ public class AcademicApplicationService implements AcademicBatchUseCase {
   }
 
   @Transactional(isolation = Isolation.READ_COMMITTED)
+  @TrackBehavior(TrackBehavior.Event.ACADEMIC_BATCH)
   public int execute(String actorLogin, BatchCommand command) {
     Account actor = accounts.account(actorLogin);
     permit(actor.admin());

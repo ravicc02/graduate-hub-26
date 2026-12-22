@@ -4,6 +4,7 @@ import static cn.yanzhou.domain.policy.Checks.*;
 
 import cn.yanzhou.application.dto.*;
 import cn.yanzhou.application.port.in.*;
+import cn.yanzhou.application.observation.TrackBehavior;
 import cn.yanzhou.domain.model.*;
 import cn.yanzhou.domain.port.NotificationRepository;
 import cn.yanzhou.domain.policy.*;
@@ -41,6 +42,7 @@ public class WorkspaceService implements WorkspaceUseCase {
   }
 
   @Transactional(readOnly = true)
+  @TrackBehavior(TrackBehavior.Event.WORKSPACE_READ)
   public WorkspaceResponse load(String actorLogin) {
     Account actor = accounts.account(actorLogin);
     RecordAccess access = permissions.forAccount(actor);

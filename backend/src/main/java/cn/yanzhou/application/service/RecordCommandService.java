@@ -5,6 +5,7 @@ import static cn.yanzhou.domain.policy.Checks.*;
 import cn.yanzhou.application.command.RecordCommand;
 import cn.yanzhou.application.dto.AuditView;
 import cn.yanzhou.application.port.in.RecordCommandUseCase;
+import cn.yanzhou.application.observation.TrackBehavior;
 import cn.yanzhou.domain.exception.BusinessException;
 import cn.yanzhou.domain.model.*;
 import cn.yanzhou.domain.policy.*;
@@ -36,6 +37,7 @@ public class RecordCommandService implements RecordCommandUseCase {
   }
 
   @Transactional(isolation = Isolation.READ_COMMITTED)
+  @TrackBehavior(TrackBehavior.Event.RECORD_COMMAND)
   public List<Long> execute(String actorLogin, List<RecordCommand> commands) {
     Account actor = accounts.account(actorLogin);
     check(commands != null && !commands.isEmpty() && commands.size() <= 1000, "每次可处理 1–1000 条记录");
