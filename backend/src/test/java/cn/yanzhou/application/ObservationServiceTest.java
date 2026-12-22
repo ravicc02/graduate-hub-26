@@ -37,9 +37,11 @@ class ObservationServiceTest {
   @Test
   void writesMapToDomainRecordsAndRequireIndependentTransactions() throws Exception {
     var now = Instant.now();
-    service.recordLogin(new LoginObservation("admin", "admin", "JWT", true, null, 2, UUID.randomUUID().toString(), now));
+    service.recordLogin(new LoginObservation("admin", "admin", "login", 1, true, null,
+        "127.0.0.1", null, "test", "PC", null, "Windows", "Chrome", null, "token-id",
+        "JWT", 2, UUID.randomUUID().toString(), now, now, now));
     service.recordBehavior(new BehaviorObservation("admin", "WORKSPACE_READ", true, null, 1, UUID.randomUUID().toString(), "{}", now));
-    verify(repository).appendLogin(argThat(log -> log.succeeded() && log.occurredAt().equals(now)));
+    verify(repository).appendLogin(argThat(log -> log.loginStatus() && log.ip().equals("127.0.0.1") && log.occurredAt().equals(now)));
     verify(repository).appendBehavior(argThat(event -> event.properties().equals("{}")));
     for (var method : ObservationService.class.getDeclaredMethods()) {
       if (method.getName().startsWith("record")) {

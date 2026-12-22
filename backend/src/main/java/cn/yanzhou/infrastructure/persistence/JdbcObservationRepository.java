@@ -16,10 +16,16 @@ public class JdbcObservationRepository implements ObservationRepository {
 
   @Override
   public void appendLogin(LoginLog log) {
-    jdbc.update("INSERT INTO login_logs(attempted_login,actor_login,channel,succeeded,error_code,"
-        + "duration_ms,request_id,occurred_at) VALUES(?,?,?,?,?,?,?,?)",
-        log.attemptedLogin(), log.actorLogin(), log.channel(), log.succeeded(), log.errorCode(),
-        log.durationMs(), log.requestId(), Timestamp.from(log.occurredAt()));
+    jdbc.update("INSERT INTO login_logs(user_id,username,action,login_type,login_status,fail_reason,"
+        + "ip,ip_location,user_agent,device_type,device_id,os,browser,app_version,session_id,"
+        + "attempted_login,actor_login,channel,succeeded,error_code,duration_ms,request_id,"
+        + "occurred_at,created_at,updated_at) VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)",
+        log.userId(), log.username(), log.action(), log.loginType(), log.loginStatus(),
+        log.failReason(), log.ip(), log.ipLocation(), log.userAgent(), log.deviceType(),
+        log.deviceId(), log.os(), log.browser(), log.appVersion(), log.sessionId(),
+        log.username(), log.userId(), log.channel(), log.loginStatus(), log.failReason(),
+        log.durationMs(), log.requestId(), Timestamp.from(log.occurredAt()),
+        Timestamp.from(log.createdAt()), Timestamp.from(log.updatedAt()));
   }
 
   @Override
@@ -33,10 +39,15 @@ public class JdbcObservationRepository implements ObservationRepository {
   @Override
   public List<LoginLog> recentLogins(int limit) {
     return jdbc.query("SELECT * FROM login_logs ORDER BY occurred_at DESC,id DESC LIMIT ?",
-        (rs, row) -> new LoginLog(rs.getLong("id"), rs.getString("attempted_login"),
-            rs.getString("actor_login"), rs.getString("channel"), rs.getBoolean("succeeded"),
-            rs.getString("error_code"), rs.getLong("duration_ms"), rs.getString("request_id"),
-            rs.getTimestamp("occurred_at").toInstant()), limit);
+        (rs, row) -> new LoginLog(rs.getLong("id"), rs.getString("user_id"),
+            rs.getString("username"), rs.getString("action"),
+            (Integer) rs.getObject("login_type"), rs.getBoolean("login_status"),
+            rs.getString("fail_reason"), rs.getString("ip"), rs.getString("ip_location"),
+            rs.getString("user_agent"), rs.getString("device_type"), rs.getString("device_id"),
+            rs.getString("os"), rs.getString("browser"), rs.getString("app_version"),
+            rs.getString("session_id"), rs.getString("channel"), rs.getLong("duration_ms"),
+            rs.getString("request_id"), rs.getTimestamp("occurred_at").toInstant(),
+            rs.getTimestamp("created_at").toInstant(), rs.getTimestamp("updated_at").toInstant()), limit);
   }
 
   @Override

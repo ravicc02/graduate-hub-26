@@ -6,7 +6,6 @@ import cn.yanzhou.application.command.*;
 import cn.yanzhou.application.dto.LoginResult;
 import cn.yanzhou.application.dto.UserView;
 import cn.yanzhou.application.port.in.*;
-import cn.yanzhou.application.observation.TrackLogin;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpSession;
 import org.springframework.http.*;
@@ -27,7 +26,6 @@ public class AuthenticationController {
   }
 
   @PostMapping("/login")
-  @TrackLogin(TrackLogin.Channel.SESSION)
   public UserView login(HttpServletRequest request, @RequestBody LoginCommand command) {
     LoginResult authenticated = accounts.login(command);
     request.getSession(true);
@@ -38,7 +36,6 @@ public class AuthenticationController {
   }
 
   @PostMapping("/oauth2/token")
-  @TrackLogin(TrackLogin.Channel.JWT)
   public TokenResponse token(@RequestBody LoginCommand command) {
     LoginResult authenticated = accounts.login(command);
     JwtTokenService.Token token =

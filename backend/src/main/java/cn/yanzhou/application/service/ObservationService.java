@@ -27,8 +27,11 @@ public class ObservationService implements ObservationUseCase {
   @Override
   @Transactional(propagation = Propagation.REQUIRES_NEW)
   public void recordLogin(LoginObservation log) {
-    repository.appendLogin(new LoginLog(0, log.attemptedLogin(), log.actorLogin(), log.channel(),
-        log.succeeded(), log.errorCode(), log.durationMs(), log.requestId(), log.occurredAt()));
+    repository.appendLogin(new LoginLog(0, log.userId(), log.username(), log.action(),
+        log.loginType(), log.loginStatus(), log.failReason(), log.ip(), log.ipLocation(),
+        log.userAgent(), log.deviceType(), log.deviceId(), log.os(), log.browser(),
+        log.appVersion(), log.sessionId(), log.channel(), log.durationMs(), log.requestId(),
+        log.occurredAt(), log.createdAt(), log.updatedAt()));
   }
 
   @Override
@@ -44,8 +47,11 @@ public class ObservationService implements ObservationUseCase {
   public List<LoginObservation> recentLogins(String actorLogin, int limit) {
     authorize(actorLogin, limit);
     return repository.recentLogins(limit).stream().map(log -> new LoginObservation(
-        log.attemptedLogin(), log.actorLogin(), log.channel(), log.succeeded(), log.errorCode(),
-        log.durationMs(), log.requestId(), log.occurredAt())).toList();
+        log.userId(), log.username(), log.action(), log.loginType(), log.loginStatus(),
+        log.failReason(), log.ip(), log.ipLocation(), log.userAgent(), log.deviceType(),
+        log.deviceId(), log.os(), log.browser(), log.appVersion(), log.sessionId(),
+        log.channel(), log.durationMs(), log.requestId(), log.occurredAt(),
+        log.createdAt(), log.updatedAt())).toList();
   }
 
   @Override
