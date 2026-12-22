@@ -47,7 +47,9 @@ public class LoginObservationAspect {
       String authorization = request.getHeader("Authorization");
       if (authorization != null && authorization.regionMatches(true, 0, "Bearer ", 0, 7)) {
         try {
-          bearerTokenId = tokens.identity(authorization.substring(7).trim()).tokenId();
+          JwtTokenService.Identity identity = tokens.identity(authorization.substring(7).trim());
+          bearerTokenId = identity.tokenId();
+          existingUser = ObservationContext.account(identity.subject());
         } catch (RuntimeException error) {
           bearerTokenId = null;
         }
