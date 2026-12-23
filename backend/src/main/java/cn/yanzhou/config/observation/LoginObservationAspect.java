@@ -4,6 +4,7 @@ import cn.yanzhou.application.command.LoginCommand;
 import cn.yanzhou.application.dto.LoginObservation;
 import cn.yanzhou.api.controller.AuthenticationController.TokenResponse;
 import cn.yanzhou.api.security.JwtTokenService;
+import cn.yanzhou.application.observation.TrackLogin;
 import cn.yanzhou.application.port.in.ObservationUseCase;
 import jakarta.servlet.http.HttpServletRequest;
 import java.time.Instant;
@@ -28,10 +29,8 @@ public class LoginObservationAspect {
     this.tokens = tokens;
   }
 
-  @Around("execution(* cn.yanzhou.api.controller.AuthenticationController.login(..)) || "
-      + "execution(* cn.yanzhou.api.controller.AuthenticationController.token(..)) || "
-      + "execution(* cn.yanzhou.api.controller.AuthenticationController.logout(..))")
-  public Object observe(ProceedingJoinPoint point) throws Throwable {
+  @Around("@annotation(tracking)")
+  public Object observe(ProceedingJoinPoint point, TrackLogin tracking) throws Throwable {
     Instant occurredAt = Instant.now();
     long started = System.nanoTime();
     HttpServletRequest request = ObservationContext.request();
@@ -70,16 +69,16 @@ public class LoginObservationAspect {
       Throwable outcome = failure;
       Object completed = result;
       ObservationContext.safely(LOG, () -> observations.recordLogin(
-          observation(point, request, completed, outcome, started, occurredAt,
+          observation(point, tracking, request, completed, outcome, started, occurredAt,
               capturedUser, capturedSessionId, capturedBearerTokenId)));
     }
   }
 
-  private LoginObservation observation(ProceedingJoinPoint point, HttpServletRequest request,
+  private LoginObservation observation(ProceedingJoinPoint point, TrackLogin tracking, HttpServletRequest request,
       Object result, Throwable failure, long started, Instant occurredAt,
       String existingUser, String existingSessionId, String bearerTokenId) {
     String method = point.getSignature().getName();
-    boolean logout = method.equals("logout");
+    boolean logout = tracking.action() == TrackLogin.Action.LOGOUT;
     LoginCommand command = null;
     for (Object argument : point.getArgs()) {
       if (argument instanceof LoginCommand login) command = login;
@@ -91,7 +90,7 @@ public class LoginObservationAspect {
     String action = logout ? "logout" : "login";
     boolean succeeded = failure == null;
     String failReason = ObservationContext.failureReason(failure);
-    String channel = method.equals("token") || logout && bearerTokenId != null ? "JWT" : "SESSION";
+    String channel = method.equals("token") || logout && bearerTokenId != null ? "JWT" : tracking.channel().name();
     String sessionId = logout ? (bearerTokenId == null ? existingSessionId : bearerTokenId) : null;
     if (tokenResponse != null) {
       try {

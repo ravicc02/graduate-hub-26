@@ -25,6 +25,7 @@ import org.mockito.ArgumentCaptor;
 import org.springframework.aop.aspectj.annotation.AspectJProxyFactory;
 import org.springframework.mock.web.MockHttpServletRequest;
 import org.springframework.web.context.request.*;
+import java.lang.reflect.Method;
 
 class ObservationAspectTest {
   private final ObservationUseCase observations = mock(ObservationUseCase.class);
@@ -32,6 +33,23 @@ class ObservationAspectTest {
 
   @AfterEach
   void clearRequest() { RequestContextHolder.resetRequestAttributes(); }
+
+  @Test
+  void authenticationEntryPointsDeclareTrackLoginAndPasswordChangeDoesNot() throws Exception {
+    Method login = AuthenticationController.class.getDeclaredMethod(
+        "login", jakarta.servlet.http.HttpServletRequest.class, LoginCommand.class);
+    Method token = AuthenticationController.class.getDeclaredMethod("token", LoginCommand.class);
+    Method logout = AuthenticationController.class.getDeclaredMethod(
+        "logout", jakarta.servlet.http.HttpServletRequest.class);
+    Method password = AuthenticationController.class.getDeclaredMethod(
+        "password", jakarta.servlet.http.HttpServletRequest.class, PasswordCommand.class);
+
+    assertEquals(TrackLogin.Action.LOGIN, login.getAnnotation(TrackLogin.class).action());
+    assertEquals(TrackLogin.Channel.SESSION, login.getAnnotation(TrackLogin.class).channel());
+    assertEquals(TrackLogin.Channel.JWT, token.getAnnotation(TrackLogin.class).channel());
+    assertEquals(TrackLogin.Action.LOGOUT, logout.getAnnotation(TrackLogin.class).action());
+    assertNull(password.getAnnotation(TrackLogin.class));
+  }
 
   private Probe proxy() throws Exception {
     var factory = new AspectJProxyFactory(new Probe());

@@ -72,11 +72,11 @@ schema.sql 在 MySQL 8.0.46 上通过 information_schema 检查后执行幂等 D
 
 ## AOP 登录日志与行为埋点
 
-项目使用 Spring AOP 自动记录登录和关键用例行为。`spring-boot-starter-aop` 提供代理基础，登录切面通过 `execution(...)` 匹配 `AuthenticationController.login`、`token` 和 `logout`，行为切面使用 `@TrackBehavior` 标记需要观察的应用用例。切面捕获结果、异常、请求上下文、耗时和请求 ID，应用服务通过端口写入数据库。
+项目使用 Spring AOP 自动记录登录和关键用例行为。`spring-boot-starter-aop` 提供代理基础。登录方法使用 `@TrackLogin` 标记 Session/JWT 渠道和登录或登出动作，登录切面通过 `@Around("@annotation(tracking)")` 只匹配带该注解的方法。行为切面使用 `@TrackBehavior` 标记需要观察的应用用例。两个切面统一捕获结果、异常、请求上下文、耗时和请求 ID，应用服务通过端口写入数据库。
 
 | 3W1H | 项目实现 |
 | --- | --- |
-| What | `LoginObservationAspect` 记录 JWT/Session 登录、登出成功或失败，包括账号、操作、登录方式、IP、User-Agent、设备类型、操作系统、浏览器、会话标识、结果和时间。`BehaviorObservationAspect` 记录工作区读取、业务记录提交和教务批处理，并保存数量、模块、操作类型、结果和耗时。 |
+| What | `LoginObservationAspect` 根据 `TrackLogin` 注解记录 JWT/Session 登录、登出成功或失败，包括账号、操作、登录方式、IP、User-Agent、设备类型、操作系统、浏览器、会话标识、结果和时间。`BehaviorObservationAspect` 记录工作区读取、业务记录提交和教务批处理，并保存数量、模块、操作类型、结果和耗时。 |
 | Where | 登录切面位于 `config/observation`，行为注解位于 `application/observation`，行为切面同样位于 `config/observation`，用例与事务位于 `application`，`JdbcObservationRepository` 位于 `infrastructure/persistence`，数据表是 `login_logs` 和 `behavior_events`。 |
 | Why | 登录日志用于追踪认证结果。行为埋点用于后续统计访问量、操作频率、成功率和耗时，为行为分析保留结构化数据。 |
 | How | 切面包裹目标方法并生成请求 ID。成功和失败都进入独立的 `REQUIRES_NEW` 事务，业务事务回滚时埋点仍可保留。数据库写入异常只记录受控告警，不改变原业务结果。 |

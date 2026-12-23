@@ -44,7 +44,7 @@ Playwright 回归使用 compose.test.yaml 的独立 MySQL 卷，自动准备角�
 
 本地产品启动统一执行 deploy.ps1。脚本要求 main 分支和已提交推送的源码，获取 origin/main 后重新构建前后端。启动前后核对远端提交，核验镜像 revision 标签与容器内 JAR SHA256。发现版本不一致时停止应用并报错。部署完成只保留 yanzhou-app-1 和 yanzhou-db-1，评审与测试容器移除，数据卷保留。
 
-登录日志和关键行为埋点使用 Spring AOP 自动写入 MySQL 的 `login_logs` 与 `behavior_events`。登录切面用 `execution(...)` 匹配 Session/JWT 登录和登出，并保存老师笔记列出的账号、动作、IP、客户端信息、会话标识、状态和时间字段。行为切面覆盖工作区读取、业务记录提交和教务批处理。JWT 原文、密码、表单正文和业务记录 ID 不会写入观察数据。
+登录日志和关键行为埋点使用 Spring AOP 自动写入 MySQL 的 `login_logs` 与 `behavior_events`。Session/JWT 登录和登出方法标注 `@TrackLogin`，切面通过注解切点选择这些方法，并保存账号、动作、IP、客户端信息、会话标识、状态和时间字段。行为切面覆盖工作区读取、业务记录提交和教务批处理。JWT 原文、密码、表单正文和业务记录 ID 不会写入观察数据。
 
 业务覆盖见 [PRD 追踪表](docs/PRD-TRACEABILITY.md)，认证与依赖方向见 [架构说明](docs/ARCHITECTURE.md)，验证范围见 [验证记录](docs/VALIDATION.md)。
 
